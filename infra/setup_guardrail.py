@@ -1,20 +1,41 @@
 """One-time setup (run as your admin identity): create the Bedrock guardrail and a least-privilege runtime role.
 
 Infrastructure as code: rerun it after changing the config below; it updates the guardrail and publishes a new version.
+
+Usage:
+    python infra/setup_guardrail.py           # create or update the guardrail and role
+    python infra/setup_guardrail.py --check   # only verify you're in the right AWS account
 """
 import json
+import os
 import sys
 
 import boto3
+from dotenv import load_dotenv
+
+load_dotenv()
 
 REGION = "us-east-2"
 GUARDRAIL_NAME = "secure-agent-guardrail"
 ROLE_NAME = "secure-agent-runtime"
+PROFILE = "unicorn"
 
-session = boto3.Session(profile_name="unicorn", region_name=REGION)
+session = boto3.Session(profile_name=PROFILE, region_name=REGION)
 bedrock = session.client("bedrock")
 iam = session.client("iam")
-account_id = session.client("sts").get_caller_identity()["Account"]
+
+
+def verify_account():
+    """Fail closed: stop unless we're in the account named in .env."""
+    expected = os.getenv("EXPECTED_AWS_ACCOUNT_ID")
+    if not expected:
+        sys.exit("Set EXPECTED_AWS_ACCOUNT_ID in .env before running.")
+    actual = session.client("sts").get_caller_identity()["Account"]
+    if actual != expected:
+        sys.exit(f"Wrong AWS account: {actual}. Expected {expected}. "
+                 f"Run: aws login --profile {PROFILE} and pick the right account.")
+    print(f"Account check passed: {actual}")
+    return actual
 
 
 def find_guardrail():
@@ -53,11 +74,12 @@ def create_or_update_guardrail():
         g = bedrock.create_guardrail(**guardrail_config())
         gid, arn = g["guardrailId"], g["guardrailArn"]
         print(f"Created guardrail: {gid}")
-    version = bedrock.create_guardrail_version(guardrailIdentifier=gid, description="published by setup script")["version"]
+    version = bedrock.create_guardrail_version(
+        guardrailIdentifier=gid, description="published by setup script")["version"]
     return gid, arn, version
 
 
-def create_runtime_role(guardrail_arn):
+def create_runtime_role(account_id, guardrail_arn):
     """A role the agent assumes at runtime. It can call ApplyGuardrail on this one guardrail and nothing else."""
     trust = {"Version": "2012-10-17", "Statement": [{
         "Effect": "Allow",
@@ -76,15 +98,17 @@ def create_runtime_role(guardrail_arn):
         print(f"Created role: {ROLE_NAME}")
     except iam.exceptions.EntityAlreadyExistsException:
         print(f"Role exists: {ROLE_NAME}")
-    iam.put_role_policy(RoleName=ROLE_NAME, PolicyName="apply-guardrail-only", PolicyDocument=json.dumps(policy))
+    iam.put_role_policy(RoleName=ROLE_NAME, PolicyName="apply-guardrail-only",
+                        PolicyDocument=json.dumps(policy))
     return f"arn:aws:iam::{account_id}:role/{ROLE_NAME}"
 
 
 if __name__ == "__main__":
-    if account_id != "732876096192":
-        sys.exit(f"Wrong account {account_id}. Run aws login --profile unicorn and pick Future Unicorn.")
+    account_id = verify_account()
+    if "--check" in sys.argv:
+        sys.exit(0)
     gid, arn, version = create_or_update_guardrail()
-    role_arn = create_runtime_role(arn)
+    role_arn = create_runtime_role(account_id, arn)
     print("\nAdd these to .env:")
     print(f"GUARDRAIL_ID={gid}")
     print(f"GUARDRAIL_VERSION={version}")
