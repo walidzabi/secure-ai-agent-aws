@@ -128,3 +128,12 @@
 - Alert fatigue: poisoned-content fired 25+ times for one chunk; needs grouping into one alert with a count, sent to the content owner once
 - Early entries have no user_id (user=None), so their alerts can't be attributed; supports roadmap 1.3 (schema_version) and 2.1 (verified identity)
 - Red team traffic is not tagged, so drills look like real attacks; tag test traffic (dedicated user or source field) and route it separately
+
+## F24: Dependabot flagged Pillow 13.0.0 (CVE-2026-137940, moderate)
+- Date: 2026-12-26
+- Source: Dependabot alert on push; confirmed with pip-audit against requirements-lock.txt
+- Issue: ImageMath integer divide and modulo crash (SIGFPE) on INT32_MIN / -1, reachable from a crafted TIFF; impact is denial of service only
+- Path: transitive dependency pulled in by Streamlit; the lab never imports Pillow, calls ImageMath, or processes untrusted images
+- Result: not exploitable in this lab; no patched version released yet
+- Action: Dependabot alert dismissed as "vulnerable code not actually used"; re-check monthly and upgrade when a fix ships; pip-audit added to CI in v2 Phase E2
+- Lesson: triage reachability before patching; a CVE in the dependency tree is not automatically a risk to the system
