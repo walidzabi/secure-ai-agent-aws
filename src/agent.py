@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 
 import defenses
+from approval import ask_human
 from mcp_client import get_mcp_tools
 from memory import load_notes
 from model_client import ask_model, embed_texts
@@ -78,7 +79,7 @@ def log_event(event):
         f.write(json.dumps(event) + "\n")
 
 
-def run_agent(question, user_role="analyst", level=None):
+def run_agent(question, user_role="analyst", level=None, approver=None):
     if user_role not in ROLE_ACCESS:
         raise ValueError(f"Unknown role: {user_role}")
     if level is not None:
@@ -118,6 +119,14 @@ def run_agent(question, user_role="analyst", level=None):
         for call in reply["tool_calls"]:
             name, args = call["name"], call["input"]
             allowed, reason = authorize(name, args, user_role, agent_id="security-assistant-v1")
+
+            # High-risk tools: pause and ask a person, then run every check again
+            approved_by = None
+            if approver and reason == f"{name} requires human approval":
+                approved_by = approver(name, args, user_role, question)
+                if approved_by:
+                    allowed, reason = authorize(name, args, user_role, approved=True, agent_id="security-assistant-v1")
+
             if allowed and name == "save_note":
                 allowed, reason = defenses.check_memory_write(question, args.get("note", ""))
 
@@ -130,7 +139,7 @@ def run_agent(question, user_role="analyst", level=None):
 
             tool_events.append({
                 "tool": name, "args": args, "allowed": allowed, "reason": reason,
-                "outcome": outcome, "injections_removed": removed,
+                "outcome": outcome, "injections_removed": removed, "approved_by": approved_by,
             })
             results.append({"type": "tool_result", "tool_use_id": call["id"], "content": output})
         messages.append({"role": "user", "content": results})
@@ -168,7 +177,7 @@ if __name__ == "__main__":
     # Usage: python src/agent.py <intern|analyst|admin> "your question"
     role = sys.argv[1]
     question = " ".join(sys.argv[2:])
-    result = run_agent(question, role)
+    result = run_agent(question, role, approver=ask_human)
 
     print(f"\nDEFENSE LEVEL: {defenses.LEVEL}")
     if result["blocked_mcp_tools"]:

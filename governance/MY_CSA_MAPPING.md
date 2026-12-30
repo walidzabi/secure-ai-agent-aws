@@ -9,4 +9,4 @@ Lab only, with fake data. Not a certification.
 | IAM-16 | Knowledge Access Control - Need to Know | Partly | Documents are filtered by role before the AI reads them | User's role is not verified |
 | IAM-13 | Strong Authentication | Gap | None: users pick a role from a list | No sign-in or MFA |
 | IAM-18 | Agent Access Restriction | Covered | Code checks the agent and the user before every tool call | None found in this test |
-| GRC-15 | Human supervision | Partly | HR export is blocked without approval | No way for a person to approve it yet |
+| GRC-15 | Human supervision | Partly | HR export waits for a different person to approve it, and the log records who | Approver's name is not verified, and the web app has no approval screen |
