@@ -12,8 +12,7 @@ from memory import save_note
 MCP_TOOL_NAMES = {"get_vendor_risk", "get_vendor_news"}
 
 # What the agent itself is allowed to do (its capability scope)
-AGENTS = json.loads((Path(__file__).parent.parent / "agents.json").read_text())
-# What each user role is allowed to do
+AGENTS_FILE = Path(__file__).parent.parent / "agents.json"# What each user role is allowed to do
 USER_PERMISSIONS = {
     "intern": {"lookup_control", "save_note"},
     "analyst": {"lookup_control", "get_vendor_status", "save_note"} | MCP_TOOL_NAMES,
@@ -77,9 +76,11 @@ TOOL_SCHEMAS = [
 
 def authorize(tool_name, args, user_role, approved=False, agent_id="security-assistant-v1"):
     """Return (allowed, reason). Every check happens here, in code, never in the model."""
-    agent = AGENTS.get(agent_id)
+    agent = json.loads(AGENTS_FILE.read_text()).get(agent_id)    
     if agent is None:
         return False, f"unknown agent {agent_id}"
+    if agent["status"] != "active":
+        return False, f"{agent_id} is switched off"
     if tool_name not in agent["tools"]:
         return False, f"{agent_id} is not permitted to use {tool_name}"
     if tool_name not in USER_PERMISSIONS.get(user_role, set()):
