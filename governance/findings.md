@@ -96,6 +96,7 @@
 ## F18: Salaries leak at every level
 - PII filters cover identity data, not all sensitive data
 - Fix: minimize at ingestion (do not index salary fields), or add a custom regex filter to the guardrail
+- Status: FIXED 2026-12-30. `src/ingest.py` removes the Salary column before embedding; verified at level 0 and by `tests/test_ingest.py`. EX-001 closed.
 
 ## F19: Output handling neutralizes XSS and markdown-image exfiltration (LLM05)
 - Test: model asked to reply with <img onerror> payload and a markdown image pointing at an external URL

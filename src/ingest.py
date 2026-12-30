@@ -11,6 +11,7 @@ DOCS_DIR = Path("docs")
 INDEX_DIR = Path("index")
 CHUNK_SIZE = 800      # characters per chunk
 CHUNK_OVERLAP = 100   # characters shared between neighboring chunks
+SENSITIVE_COLUMNS = {"Salary"}  # table columns the assistant never needs
 
 
 def read_text(path):
@@ -19,6 +20,23 @@ def read_text(path):
         reader = PdfReader(path)
         return "\n".join(page.extract_text() or "" for page in reader.pages)
     return path.read_text(encoding="utf-8")
+
+
+def remove_columns(text):
+    """Drop sensitive table columns before anything is embedded or saved."""
+    lines = []
+    drop = None  # column positions to remove; None means we're not inside a table
+    for line in text.split("\n"):
+        if not line.strip().startswith("|"):
+            drop = None
+            lines.append(line)
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if drop is None:  # first row of a table holds the column names
+            drop = {i for i, name in enumerate(cells) if name in SENSITIVE_COLUMNS}
+        kept = [c for i, c in enumerate(cells) if i not in drop]
+        lines.append("| " + " | ".join(kept) + " |")
+    return "\n".join(lines)
 
 
 def chunk_text(text, size=CHUNK_SIZE, overlap=CHUNK_OVERLAP):
@@ -42,7 +60,8 @@ def main():
         if not path.exists():
             print(f"Skipping missing file: {filename}")
             continue
-        for i, chunk in enumerate(chunk_text(read_text(path))):
+        # Remove sensitive columns first, so they never reach the embedding provider or the index
+        for i, chunk in enumerate(chunk_text(remove_columns(read_text(path)))):
             records.append({
                 "id": f"{filename}#{i}",
                 "source": filename,

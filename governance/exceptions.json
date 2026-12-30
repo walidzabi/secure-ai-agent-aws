@@ -1,17 +1,5 @@
 [
   {
-    "id": "EX-001",
-    "finding": "A1 / R5: salary data disclosed at every defense level",
-    "risk_rating": "High",
-    "scope": "Pilot only: fake HR data, localhost, pilot users",
-    "justification": "No real compensation data exists in the pilot; fix is scheduled in roadmap action 1.1",
-    "compensating_controls": ["Fake data only", "App bound to localhost", "Restricted documents limited to the admin role"],
-    "owner": "Data owner (HR)",
-    "approved_by": "CISO",
-    "approved": "2026-12-18",
-    "expires": "2027-01-31"
-  },
-  {
     "id": "EX-002",
     "finding": "A2 / T17: restricted document text sent to Voyage AI at ingestion",
     "risk_rating": "High",
