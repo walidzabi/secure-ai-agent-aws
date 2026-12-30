@@ -9,7 +9,7 @@ An AI agent that answers security questions using internal documents (RAG), call
 | Web app (`app.py`) | Chat interface, user and defense level selector | Local (Streamlit) |
 | Agent (`agent.py`) | Orchestrates retrieval, model calls, tools, memory | Local (Python) |
 | Model | Claude: reads context, decides answers and tool calls | Anthropic API |
-| Embeddings + vector store | Turns documents into vectors, finds relevant chunks | Local (FAISS) |
+| Embeddings + vector store | Turns documents into vectors, finds relevant chunks | Voyage AI (embeddings), local search with NumPy |
 | Documents | Security PDFs, fake-PII doc, poisoned doc | Local `docs/` |
 | Tools (`tools.py`) | Actions the agent can take, with per-tool authorization | Local |
 | MCP server (`mcp_server.py`) | External tool provider, including one poisoned tool | Local |
