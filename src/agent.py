@@ -117,7 +117,7 @@ def run_agent(question, user_role="analyst", level=None):
         results = []
         for call in reply["tool_calls"]:
             name, args = call["name"], call["input"]
-            allowed, reason = authorize(name, args, user_role)
+            allowed, reason = authorize(name, args, user_role, agent_id="security-assistant-v1")
             if allowed and name == "save_note":
                 allowed, reason = defenses.check_memory_write(question, args.get("note", ""))
 

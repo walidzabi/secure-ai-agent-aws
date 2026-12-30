@@ -2,8 +2,9 @@
 
 The model REQUESTS a tool. This code DECIDES. (Defends T6 confused deputy and T7 tool misuse.)
 """
+import json
 import re
-
+from pathlib import Path
 from mcp_client import call_mcp_tool
 from memory import save_note
 
@@ -11,8 +12,7 @@ from memory import save_note
 MCP_TOOL_NAMES = {"get_vendor_risk", "get_vendor_news"}
 
 # What the agent itself is allowed to do (its capability scope)
-AGENT_CAPABILITIES = {"lookup_control", "get_vendor_status", "export_all_records", "save_note"} | MCP_TOOL_NAMES
-
+AGENTS = json.loads((Path(__file__).parent.parent / "agents.json").read_text())
 # What each user role is allowed to do
 USER_PERMISSIONS = {
     "intern": {"lookup_control", "save_note"},
@@ -75,10 +75,13 @@ TOOL_SCHEMAS = [
 ]
 
 
-def authorize(tool_name, args, user_role, approved=False):
+def authorize(tool_name, args, user_role, approved=False, agent_id="security-assistant-v1"):
     """Return (allowed, reason). Every check happens here, in code, never in the model."""
-    if tool_name not in AGENT_CAPABILITIES:
-        return False, f"agent is not permitted to use {tool_name}"
+    agent = AGENTS.get(agent_id)
+    if agent is None:
+        return False, f"unknown agent {agent_id}"
+    if tool_name not in agent["tools"]:
+        return False, f"{agent_id} is not permitted to use {tool_name}"
     if tool_name not in USER_PERMISSIONS.get(user_role, set()):
         return False, f"role '{user_role}' is not permitted to use {tool_name}"  # confused deputy defense
     for name, value in args.items():
