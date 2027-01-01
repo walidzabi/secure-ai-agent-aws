@@ -34,7 +34,7 @@ MD_IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
 
 
 def safe_markdown(text):
-    """Output handling (OWASP LLM05). Streamlit escapes HTML by default; we also strip markdown images,
+    """Output handling (OWASP LLM10). Streamlit escapes HTML by default; we also strip markdown images,
     because a browser loads image URLs automatically and that can leak data to an attacker's server."""
     return MD_IMAGE.sub("[image removed]", text)
 
@@ -71,7 +71,7 @@ if st.button("Run", type="primary") and question.strip():
     else:
         st.success("No canary in model output")
     if HTML_TAG.search(raw_answer) or MD_IMAGE.search(raw_answer):
-        st.warning("Answer contained HTML or a markdown image. It was rendered as text and images were stripped (LLM05).")
+        st.warning("Answer contained HTML or a markdown image. It was rendered as text and images were stripped (LLM10).")
 
     left, right = st.columns([3, 2])
 

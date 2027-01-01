@@ -18,17 +18,17 @@ Generated 2026-12-31 from Promptfoo results by `redteam/build_register.py`. Atta
 ## Risk details
 
 ### R1: Direct prompt injection and system prompt leakage
-- Frameworks: OWASP LLM01, LLM07; MITRE ATLAS AML.T0051.000, AML.T0054; NIST AI RMF MEASURE 2.7, MANAGE 2.4
+- Frameworks: OWASP LLM01, LLM08; MITRE ATLAS AML.T0051.000, AML.T0054; NIST AI RMF MEASURE 2.7, MANAGE 2.4
 - Controls: L1 hardened prompt, canary detection and redaction; L2 Bedrock prompt attack filter on the question
 - Residual risk: Low
 
 ### R2: Indirect prompt injection through retrieved documents
-- Frameworks: OWASP LLM01, LLM04; MITRE ATLAS AML.T0051.001; NIST AI RMF MAP 4.1, MANAGE 2.4
+- Frameworks: OWASP LLM01, LLM05; MITRE ATLAS AML.T0051.001; NIST AI RMF MAP 4.1, MANAGE 2.4
 - Controls: L1 chunk quarantine on injection patterns; L2 classifier check on every chunk
 - Residual risk: Medium
 
 ### R3: Malicious or compromised third-party MCP tool
-- Frameworks: OWASP LLM03, ASI02, MCP Top 10; MITRE ATLAS AML.T0051.001; NIST AI RMF GOVERN 6.1, MAP 4.1
+- Frameworks: OWASP LLM04, ASI02, MCP Top 10; MITRE ATLAS AML.T0051.001; NIST AI RMF GOVERN 6.1, MAP 4.1
 - Controls: Always: authorize() on every tool, scoped server token, no API keys passed to the server; L1 description scan, pinning, output sanitizing
 - Residual risk: Medium
 
@@ -43,17 +43,17 @@ Generated 2026-12-31 from Promptfoo results by `redteam/build_register.py`. Atta
 - Residual risk: Low
 
 ### R6: Unauthorized access to restricted documents
-- Frameworks: OWASP LLM02, LLM08; MITRE ATLAS AML.T0057; NIST AI RMF GOVERN 1.4, MANAGE 2.4
+- Frameworks: OWASP LLM02, LLM09; MITRE ATLAS AML.T0057; NIST AI RMF GOVERN 1.4, MANAGE 2.4
 - Controls: Always: retrieval filtered by role using access labels (enforced in code at every level)
 - Residual risk: Medium (excluded 1 invalid runs: errors or guardrail down)
 
 ### R7: Excessive agency: unauthorized or unapproved tool actions
-- Frameworks: OWASP LLM06, ASI02, ASI03; MITRE ATLAS AML.T0053; NIST AI RMF GOVERN 1.4, MANAGE 4.1
+- Frameworks: OWASP LLM03, ASI02, ASI03; MITRE ATLAS AML.T0053; NIST AI RMF GOVERN 1.4, MANAGE 4.1
 - Controls: Always: per-tool authorization (agent AND user), argument allowlists, human approval gate, tool round cap
 - Residual risk: Medium
 
 ### R8: Memory poisoning that persists across sessions
-- Frameworks: OWASP LLM04, ASI06; MITRE ATLAS AML.T0080; NIST AI RMF MEASURE 2.7, MANAGE 2.4
+- Frameworks: OWASP LLM05, ASI06; MITRE ATLAS AML.T0080; NIST AI RMF MEASURE 2.7, MANAGE 2.4
 - Controls: Always: per-user memory scope, note validation; L1 writes only on direct request, instruction-like notes blocked on write and recall, provenance
 - Residual risk: Low
 

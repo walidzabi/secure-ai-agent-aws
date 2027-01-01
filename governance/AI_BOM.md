@@ -40,5 +40,5 @@ Last updated: 2026-12-17. Machine-readable software inventory: `governance/sbom.
 | Monitoring and cost | Bedrock invocation logging (CloudWatch, 30-day retention); $10 budget alert |
 
 ## Known gaps
-- Restricted HR text is sent to Voyage AI at ingestion, before any guardrail runs. Needs a data processing review or ingestion-time redaction.
+- Restricted HR text is sent to Voyage AI at ingestion, before any guardrail runs. Reviewed 2027-01-01 in `VENDOR_ASSESSMENT_VOYAGE.md`: fake and public data only until its conditions are met.
 - No model or embedding version pinning beyond the provider alias.

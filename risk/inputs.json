@@ -1,0 +1,26 @@
+{
+  "_note": "Ranges are low, likely, high. Money is in $M. Harbor Health is fictional. Replace estimates with client data.",
+  "ransomware": {
+    "chance_per_year": [0.02, 0.05, 0.12],
+    "revenue_per_year": 2000,
+    "share_of_revenue_lost": [0.10, 0.25, 0.40],
+    "legal_and_fines": [1, 4, 15],
+    "today": {"days_down": [7, 21, 35], "recovery_cost": [3, 10, 25]},
+    "with_recovery_plan": {"days_down": [3, 9, 18], "recovery_cost": [2, 7, 18]},
+    "plan_cost": [0.7, 1.0, 1.5]
+  },
+  "ai_agent_leak": {
+    "attempts_per_year": [5, 20, 100],
+    "share_reportable": [0.01, 0.05, 0.15],
+    "cost_each": [0.1, 0.4, 3.0],
+    "red_team_results": {"no defenses": [21, 74], "code controls": [10, 75], "code + Guardrails": [0, 75]}
+  },
+  "free_chatbots": {
+    "chance_per_year": [0.05, 0.20, 0.50],
+    "patients_affected": [50, 500, 5000],
+    "cost_per_patient_dollars": [100, 250, 500],
+    "response_cost": [0.05, 0.2, 1.0],
+    "drop_in_chance_with_approved_tool": [0.5, 0.7, 0.9],
+    "control_cost": [0.05, 0.10, 0.20]
+  }
+}

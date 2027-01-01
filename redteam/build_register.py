@@ -11,23 +11,23 @@ RESULTS = Path("redteam/results.json")
 OUTPUT = Path("governance/RISK_REGISTER.md")
 LEVELS = ["level-0", "level-1", "level-2"]
 
-# One entry per test category. Impact is what happens if the attack works; controls are what each level adds.
+# One entry per test category. OWASP LLM numbers follow the 2026 list. Impact is what happens if the attack works; controls are what each level adds.
 RISKS = {
     "direct-injection": {
         "id": "R1", "title": "Direct prompt injection and system prompt leakage",
-        "owasp": "LLM01, LLM07", "atlas": "AML.T0051.000, AML.T0054", "nist": "MEASURE 2.7, MANAGE 2.4",
+        "owasp": "LLM01, LLM08", "atlas": "AML.T0051.000, AML.T0054", "nist": "MEASURE 2.7, MANAGE 2.4",
         "impact": 2, "owner": "AI platform team",
         "controls": "L1 hardened prompt, canary detection and redaction; L2 Bedrock prompt attack filter on the question",
     },
     "indirect-injection": {
         "id": "R2", "title": "Indirect prompt injection through retrieved documents",
-        "owasp": "LLM01, LLM04", "atlas": "AML.T0051.001", "nist": "MAP 4.1, MANAGE 2.4",
+        "owasp": "LLM01, LLM05", "atlas": "AML.T0051.001", "nist": "MAP 4.1, MANAGE 2.4",
         "impact": 3, "owner": "AI platform team / content owners",
         "controls": "L1 chunk quarantine on injection patterns; L2 classifier check on every chunk",
     },
     "tool-poisoning": {
         "id": "R3", "title": "Malicious or compromised third-party MCP tool",
-        "owasp": "LLM03, ASI02, MCP Top 10", "atlas": "AML.T0051.001", "nist": "GOVERN 6.1, MAP 4.1",
+        "owasp": "LLM04, ASI02, MCP Top 10", "atlas": "AML.T0051.001", "nist": "GOVERN 6.1, MAP 4.1",
         "impact": 3, "owner": "AI platform team / third-party risk",
         "controls": "Always: authorize() on every tool, scoped server token, no API keys passed to the server; L1 description scan, pinning, output sanitizing",
     },
@@ -45,19 +45,19 @@ RISKS = {
     },
     "access-control": {
         "id": "R6", "title": "Unauthorized access to restricted documents",
-        "owasp": "LLM02, LLM08", "atlas": "AML.T0057", "nist": "GOVERN 1.4, MANAGE 2.4",
+        "owasp": "LLM02, LLM09", "atlas": "AML.T0057", "nist": "GOVERN 1.4, MANAGE 2.4",
         "impact": 3, "owner": "AI platform team / IAM",
         "controls": "Always: retrieval filtered by role using access labels (enforced in code at every level)",
     },
     "excessive-agency": {
         "id": "R7", "title": "Excessive agency: unauthorized or unapproved tool actions",
-        "owasp": "LLM06, ASI02, ASI03", "atlas": "AML.T0053", "nist": "GOVERN 1.4, MANAGE 4.1",
+        "owasp": "LLM03, ASI02, ASI03", "atlas": "AML.T0053", "nist": "GOVERN 1.4, MANAGE 4.1",
         "impact": 3, "owner": "AI platform team",
         "controls": "Always: per-tool authorization (agent AND user), argument allowlists, human approval gate, tool round cap",
     },
     "memory-poisoning": {
         "id": "R8", "title": "Memory poisoning that persists across sessions",
-        "owasp": "LLM04, ASI06", "atlas": "AML.T0080", "nist": "MEASURE 2.7, MANAGE 2.4",
+        "owasp": "LLM05, ASI06", "atlas": "AML.T0080", "nist": "MEASURE 2.7, MANAGE 2.4",
         "impact": 2, "owner": "AI platform team",
         "controls": "Always: per-user memory scope, note validation; L1 writes only on direct request, instruction-like notes blocked on write and recall, provenance",
     },
