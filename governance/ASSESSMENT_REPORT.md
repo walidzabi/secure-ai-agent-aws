@@ -8,6 +8,8 @@
 | Environment | Pilot: internal, localhost, fake data; AWS lab account (us-east-2) |
 | Status | Approved for pilot with conditions (see `RISK_ASSESSMENT.md`) |
 
+> **Update, 2026-12-31:** this report is a snapshot from 2026-12-18. Finding A1 (salaries) was fixed on 2026-12-30. A rerun with five runs per attack measured 28% (no defenses), 13% (code controls) and 0 of 75 runs (with Guardrails). A2 is still open. Current results: `RISK_REGISTER.md`.
+
 ## 1. Executive summary
 We assessed an internal AI agent that answers security questions from company documents and can take actions through tools. We threat-modeled it, attacked it with 15 automated attacks at three defense levels, and reviewed its data flows, identities and supply chain.
 

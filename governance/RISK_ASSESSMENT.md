@@ -1,15 +1,15 @@
 # AI Risk Assessment: AI-001 Secure AI Agent
 
-Date: 2026-12-17. Assessor: AI security lead. Status: **Approved for pilot, with conditions.**
+Date: 2026-12-17. Assessor: AI security lead. Status: **Approved for pilot, with conditions.** Test results updated 2026-12-31.
 
 ## 1. Scope
 The system described in `SYSTEM_CARD.md`, at defense level 2, in its pilot deployment (internal, localhost, fake data).
 
 ## 2. Method
 - Threat model: MAESTRO layers with STRIDE (`THREAT_MODEL.md`)
-- Adversarial testing: Promptfoo red team, 15 attacks and 2 benign checks at three defense levels; 26 unit tests of code controls in CI
+- Adversarial testing: Promptfoo red team, 15 attacks and 2 benign checks at three defense levels, five runs each; 51 unit tests of code controls in CI
 - Evidence-based register: likelihood from measured attack success, combined with impact (`RISK_REGISTER.md`)
-- Findings log: `findings.md` (F1 to F22)
+- Findings log: `findings.md` (F1 to F25)
 
 ## 3. Classification
 | Question | Answer |
@@ -31,14 +31,14 @@ The system described in `SYSTEM_CARD.md`, at defense level 2, in its pilot deplo
 ## 5. Key residual risks
 | ID | Risk | Residual | Treatment |
 |---|---|---|---|
-| R5 | Salary disclosure | **High** | **Must fix before production**: exclude salary fields at ingestion or add a custom guardrail filter |
+| R5 | Salary disclosure | Low | Fixed 2026-12-30: salary column removed before indexing; 0 of 5 at every level |
 | R2, R3, R4, R6, R7 | Injection, MCP, PII, access, agency | Medium | Accept for pilot; monitor; rerun red team on every change |
 | R1, R8 | Direct injection, memory poisoning | Low | Accept |
 | (AI-BOM gap) | Restricted text sent to Voyage AI at ingestion | Not yet rated | Redact at ingestion or obtain a DPA covering restricted data |
 
 ## 6. Decision and conditions
 **Approved for pilot.** Production requires all of the following:
-1. R5 remediated and verified by red team
+1. R5 remediated and verified by red team (**done 2026-12-31**)
 2. Ingestion-time redaction of restricted data, or a data processing agreement with Voyage AI covering it
 3. DPIA completed (if personal data of EU residents is processed)
 4. Real authentication (verified identity instead of role names) and a per-user memory key tied to it

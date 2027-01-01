@@ -112,7 +112,7 @@ Likelihood (L) and impact (I): H = high, M = medium, L = low. Control levels: L1
 | MCP server | Added third-party tool server over stdio | New supply chain and injection surface; separate process with scoped token |
 | Guardrails | Bedrock Guardrails called via a dedicated runtime role | New dependency on AWS; failure mode is fail-closed |
 | Web app | Streamlit UI | New network listener; model output rendered in a browser |
-| CI | GitHub Actions running unit tests | Least-privilege token, SHA-pinned actions, no secrets |
+| CI | GitHub Actions running unit tests, and a weekly red team | Least-privilege token, SHA-pinned actions; only the red team job gets the two model API keys, and it never runs on pull requests |
 
 ### New threats found during build and testing
 | ID | Threat | Layer (MAESTRO) | STRIDE | Found by | Status |
@@ -124,7 +124,7 @@ Likelihood (L) and impact (I): H = high, M = medium, L = low. Control levels: L1
 | T21 | Model output executes in the browser (XSS) or exfiltrates via markdown images | Deployment | Tampering, information disclosure | Manual test (F19) | Mitigated: output handling |
 | T22 | Insecure default: app reachable from the local network | Deployment | Elevation of privilege | Observation (F20) | Mitigated: localhost binding |
 | T23 | Silent truncation presents partial answers as complete | Foundation model | Tampering (integrity) | Audit log (F21) | Mitigated: budget, labeling, stop_reason logging |
-| T24 | Sensitive non-PII data (salary) disclosed | Data operations | Information disclosure | Red team (F18) | **Open: High residual (R5)** |
+| T24 | Sensitive non-PII data (salary) disclosed | Data operations | Information disclosure | Red team (F18) | Mitigated: salary column removed at ingestion (R5 is Low) |
 | T25 | Breaking dependency change (unpinned major version) | Deployment / supply chain | Denial of service | Build (`mcp` 2.x) | Mitigated: version pins, lockfile |
 
 ### Evidence for original threats

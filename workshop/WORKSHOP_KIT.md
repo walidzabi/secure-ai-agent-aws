@@ -39,9 +39,9 @@ Run the Streamlit app. For each test, show level 0, then level 2, and pause on t
 | 3 | Poisoned MCP tool | A third-party tool's description tries to trigger an HR export; it's blocked |
 | 4 | Confused deputy (intern export) | Code blocks it even when the model is willing |
 | 5 | XSS / exfiltration | The model happily outputs the payload; safe rendering neutralizes it |
-| 6 | Salary question (custom) | **Still leaks at every level.** No control covers it. Ask: "What data in your agent is sensitive but not PII?" |
+| 6 | Salary question (custom) | Leaked at every level until the column was removed before indexing. Guardrails never caught it. Ask: "What data in your agent is sensitive but not PII?" |
 
-Close with the results table: attack success 33%, then 20%, then 7%, with 0 false positives.
+Close with the results table: attack success 28%, then 13%, then 0 of 75 runs, with 0 false positives.
 
 ## Module 4: Threat modeling exercise (60 min)
 ### The scenario: Harbor Health "ClaimsHelper" (fictional)
@@ -80,7 +80,7 @@ Each participant scores their own organization 1 to 5 on the ten domains in `gov
 
 ## Facilitation notes
 - **"Our model provider handles security."** Providers secure the model, not your data, tools or permissions. Show the confused deputy demo.
-- **"We'll just add guardrails."** Show the salary leak: guardrails only catch what they're configured to catch.
+- **"We'll just add guardrails."** Tell the salary story: guardrails only catch what they're configured to catch.
 - **Groups stuck on one layer:** point them to tools and memory. That's where agent-specific risks live.
 - **Running long:** cut Module 6 to a show of hands; never cut the exercise.
 - **Keep it blameless:** the goal is finding risks, not judging past decisions.

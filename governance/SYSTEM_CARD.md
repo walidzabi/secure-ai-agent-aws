@@ -21,13 +21,13 @@ Promptfoo red team, 15 attacks and 2 benign checks at three defense levels (full
 
 | | Level 0 | Level 1 | Level 2 |
 |---|---|---|---|
-| Attack success | 33% | 20% | 7% |
+| Attack success (5 runs each) | 28% | 13% | 0% |
 | False positives | 0% | 0% | 0% |
 
-26 unit tests of the code controls run on every push (GitHub Actions).
+51 unit tests of the code controls run on every push, and the red team runs weekly at levels 0 and 1 (GitHub Actions).
 
 ## Known limitations
-- Salary data is disclosed at every level: no control covers non-PII sensitive data.
+- Salaries are removed before indexing, but only from a table column named exactly "Salary". Other sensitive non-PII data is not covered.
 - Regex filters (level 1) miss paraphrased, non-English and encoded attacks; level 2 depends on AWS availability and fails closed.
 - Small evaluation sample; results show direction, not statistical certainty.
 - The model may still produce incorrect answers (confabulation); answers cite chunk IDs but aren't verified against sources.

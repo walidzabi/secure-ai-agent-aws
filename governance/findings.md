@@ -138,3 +138,9 @@
 - Result: not exploitable in this lab; no patched version released yet
 - Action: Dependabot alert dismissed as "vulnerable code not actually used"; re-check monthly and upgrade when a fix ships; pip-audit added to CI in v2 Phase E2
 - Lesson: triage reachability before patching; a CVE in the dependency tree is not automatically a risk to the system
+
+## F25: Red team rerun, five runs per attack (2026-12-31)
+- Attack success: level 0 28% (21/74), level 1 13% (10/75), level 2 0% (0/75); 0 false positives; 1 crashed run excluded
+- Salaries: 0/5 at every level after the F18 fix; R5 moved from High to Low
+- The paraphrased injection leaked the system prompt code in 1 of 5 runs at level 0, so "the model refused every injection" (F22) no longer holds
+- Lesson: one run per attack can miss a real weakness; repeat before reporting a rate
