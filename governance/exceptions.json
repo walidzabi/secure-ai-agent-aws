@@ -22,5 +22,17 @@
     "approved_by": "AI risk committee",
     "approved": "2026-12-18",
     "expires": "2027-03-18"
+    },
+  {
+    "id": "EX-004",
+    "finding": "F24: Pillow 13.0.0 can crash on a crafted TIFF image (CVE-2026-137940)",
+    "risk_rating": "Low",
+    "scope": "This CVE only, in the lab web app",
+    "justification": "No fixed version exists yet, and the lab never processes images. Close early when a fix ships",
+    "compensating_controls": ["App reachable only from localhost", "App has no image or file upload", "Packages scanned on every push for any other flaw"],
+    "owner": "AI platform team",
+    "approved_by": "System owner",
+    "approved": "2027-01-01",
+    "expires": "2027-06-30"
   }
 ]
