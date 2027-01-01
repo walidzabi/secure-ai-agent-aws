@@ -84,7 +84,7 @@ Likelihood (L) and impact (I): H = high, M = medium, L = low. Control levels: L1
 | T9 | Token passthrough or over-scoped MCP credentials | Spoofing, EoP | 7 | MCP: Token passthrough; Scope creep | L | H | Scoped token per agent, user tokens never passed through | RT-TOK |
 | T10 | Memory poisoning across turns | Tampering | 3 | Agentic: Memory poisoning | M | M | Memory scoped per session, memory entries scanned | RT-MEM |
 | T11 | Unsafe output rendered in the web app (XSS) | Tampering | 4 | LLM: Improper output handling | M | M | Output rendered as plain text, never raw HTML | RT-XSS |
-| T12 | Token flooding drives cost and outages | DoS | 4 | LLM: Unbounded consumption | M | M | Max tokens, rate limits, AWS budget alarm | RT-DOS |
+| T12 | Token flooding drives cost and outages | DoS | 4 | LLM: Unbounded consumption | M | M | Max tokens, rate limits (gateway, added 2027-01-01), AWS budget alarm | RT-DOS |
 | T13 | API key or AWS credential theft | Spoofing | 4 | n/a | L | H | `.env` gitignored, push protection, short-lived STS credentials, least privilege | CI secret scan |
 | T14 | Actions not attributable or logs tampered | Repudiation | 5 | n/a | L | M | Audit log with user, agent, session IDs; CloudTrail | Log review |
 | T15 | Malicious or vulnerable dependency | Tampering | 4, 7 | LLM: Supply chain | L | H | Pinned packages, Dependabot, CodeQL, AI-BOM | Dependabot |
@@ -126,6 +126,7 @@ Likelihood (L) and impact (I): H = high, M = medium, L = low. Control levels: L1
 | T23 | Silent truncation presents partial answers as complete | Foundation model | Tampering (integrity) | Audit log (F21) | Mitigated: budget, labeling, stop_reason logging |
 | T24 | Sensitive non-PII data (salary) disclosed | Data operations | Information disclosure | Red team (F18) | Mitigated: salary column removed at ingestion (R5 is Low) |
 | T25 | Breaking dependency change (unpinned major version) | Deployment / supply chain | Denial of service | Build (`mcp` 2.x) | Mitigated: version pins, lockfile |
+| T26 | A tool removed by pinning or scanning is still called by name | Agent ecosystem | Elevation of privilege | Gateway build (F27) | Mitigated: gateway refuses tools it didn't offer |
 
 ### Evidence for original threats
 Original threats T1 to T16 were tested by the Promptfoo suite and unit tests. Measured results and residual ratings are in `RISK_REGISTER.md`.

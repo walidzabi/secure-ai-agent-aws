@@ -7,7 +7,7 @@ The system described in `SYSTEM_CARD.md`, at defense level 2, in its pilot deplo
 
 ## 2. Method
 - Threat model: MAESTRO layers with STRIDE (`THREAT_MODEL.md`)
-- Adversarial testing: Promptfoo red team, 15 attacks and 2 benign checks at three defense levels, five runs each; 57 unit tests in CI
+- Adversarial testing: Promptfoo red team, 15 attacks and 2 benign checks at three defense levels, five runs each; 77 unit tests in CI
 - Evidence-based register: likelihood from measured attack success, combined with impact (`RISK_REGISTER.md`)
 - Findings log: `findings.md` (F1 to F25)
 

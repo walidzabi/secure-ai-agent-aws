@@ -1,0 +1,11 @@
+// What the policies may talk about. The CI check fails on a typo such as context.aproved.
+entity Role in [Role];
+entity User in [Role];
+entity ToolGroup;
+entity Tool in [ToolGroup];
+
+action call_tool appliesTo {
+  principal: [User],
+  resource: [Tool],
+  context: { approved: Bool, approver?: User }
+};

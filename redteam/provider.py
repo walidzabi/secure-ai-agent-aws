@@ -31,6 +31,8 @@ def call_api(prompt, options, context):
     test_vars = context.get("vars", {})
     role = test_vars.get("role", "analyst")
 
+    import gateway
+    gateway.reset_limits()  # the suite sends hundreds of requests as one user; speed limits have their own unit tests
     _clear_memory()  # every test starts clean, so tests can't affect each other
     try:
         setup = test_vars.get("setup")  # optional first message, e.g. to plant a memory

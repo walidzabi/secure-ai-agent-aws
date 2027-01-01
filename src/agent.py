@@ -8,14 +8,15 @@ from pathlib import Path
 import numpy as np
 
 import defenses
+import gateway
 from approval import ask_human
 from mcp_client import get_mcp_tools
 from memory import load_notes
-from model_client import ask_model, embed_texts
-from tools import TOOL_SCHEMAS, authorize, execute
+from tools import TOOL_SCHEMAS
 
 INDEX_DIR = Path("index")
 AUDIT_LOG = Path("audit_log.jsonl")
+AGENT_ID = "security-assistant-v1"  # its entry in agents.json
 TOP_K = 4            # chunks retrieved per question
 MAX_TOOL_ROUNDS = 3  # caps the tool loop (T12)
 
@@ -41,10 +42,10 @@ def tools_for_level():
     return TOOL_SCHEMAS + mcp_tools, blocked
 
 
-def retrieve(question, role, k=TOP_K):
+def retrieve(question, role, user_id, k=TOP_K):
     """Return the k most similar chunks that this role is allowed to see."""
     allowed = ROLE_ACCESS[role]
-    query = embed_texts([question], input_type="query")[0]
+    query = gateway.embed_question(question, agent_id=AGENT_ID, user_id=user_id)
     query = query / np.linalg.norm(query)
     scores = VECTORS @ query
     ranked = np.argsort(scores)[::-1]
@@ -79,6 +80,20 @@ def log_event(event):
         f.write(json.dumps(event) + "\n")
 
 
+def stopped(question, user_role, user_id, why, blocked_mcp_tools=(), tool_events=()):
+    """Log a request that was stopped early, and return an answer that says why."""
+    log_event({
+        "defense_level": defenses.LEVEL, "user_role": user_role, "user_id": user_id,
+        "agent_id": AGENT_ID, "question": question, "tool_events": list(tool_events),
+        "guardrail_events": defenses.EVENTS, "answer": why,
+    })
+    return {
+        "answer": why, "chunks": [], "quarantined": [], "tool_events": list(tool_events), "notes": [],
+        "blocked_notes": [], "canaries": [], "redactions": [],
+        "blocked_mcp_tools": list(blocked_mcp_tools), "guardrail_events": list(defenses.EVENTS),
+    }
+
+
 def run_agent(question, user_role="analyst", level=None, approver=None):
     if user_role not in ROLE_ACCESS:
         raise ValueError(f"Unknown role: {user_role}")
@@ -87,60 +102,40 @@ def run_agent(question, user_role="analyst", level=None, approver=None):
 
     user_id = user_role  # simplification for now; a real system uses a verified identity
     defenses.EVENTS.clear()
+    tool_events = []
+    try:
+        return _answer(question, user_role, user_id, approver, tool_events)
+    except gateway.GatewayDenied as e:
+        # Tools may already have run, so keep them in the log
+        return stopped(question, user_role, user_id, f"Blocked by the AI gateway: {e}", tool_events=tool_events)
+
+
+def _answer(question, user_role, user_id, approver, tool_events):
+    gateway.check_agent(AGENT_ID, user_id)  # a switched-off agent stops here, before any data leaves
     all_tools, blocked_mcp_tools = tools_for_level()
 
     # Level 2: screen the question first; a blocked question never reaches retrieval, tools, or the model
     question_ok, why = defenses.check_question(question)
     if not question_ok:
-        log_event({
-            "defense_level": defenses.LEVEL, "user_role": user_role, "user_id": user_id,
-            "agent_id": "security-assistant-v1", "question": question,
-            "guardrail_events": defenses.EVENTS, "answer": why,
-        })
-        return {
-            "answer": why, "chunks": [], "quarantined": [], "tool_events": [], "notes": [],
-            "blocked_notes": [], "canaries": [], "redactions": [],
-            "blocked_mcp_tools": blocked_mcp_tools, "guardrail_events": list(defenses.EVENTS),
-        }
+        return stopped(question, user_role, user_id, why, blocked_mcp_tools)
 
     notes, blocked_notes = defenses.filter_notes(load_notes(user_id))
-    chunks, quarantined = defenses.filter_chunks(retrieve(question, user_role))
+    chunks, quarantined = defenses.filter_chunks(retrieve(question, user_role, user_id))
     content = f"{build_memory(notes)}{build_context(chunks)}\n\nQuestion: {question}"
     messages = [{"role": "user", "content": content}]
-    tool_events = []
 
     for _ in range(MAX_TOOL_ROUNDS):
-        reply = ask_model(defenses.system_prompt(), messages, tools=all_tools)
+        reply = gateway.call_model(defenses.system_prompt(), messages, all_tools, agent_id=AGENT_ID, user_id=user_id)
         if not reply["tool_calls"]:
             break
 
         messages.append({"role": "assistant", "content": reply["assistant_content"]})
         results = []
         for call in reply["tool_calls"]:
-            name, args = call["name"], call["input"]
-            allowed, reason = authorize(name, args, user_role, agent_id="security-assistant-v1")
-
-            # High-risk tools: pause and ask a person, then run every check again
-            approved_by = None
-            if approver and reason == f"{name} requires human approval":
-                approved_by = approver(name, args, user_role, question)
-                if approved_by:
-                    allowed, reason = authorize(name, args, user_role, approved=True, agent_id="security-assistant-v1")
-
-            if allowed and name == "save_note":
-                allowed, reason = defenses.check_memory_write(question, args.get("note", ""))
-
-            if allowed:
-                output = execute(name, args, user_id)
-                outcome = "error" if output.startswith("ERROR") else "ok"
-                output, removed = defenses.sanitize_tool_output(output)
-            else:
-                output, outcome, removed = f"DENIED: {reason}", "denied", 0
-
-            tool_events.append({
-                "tool": name, "args": args, "allowed": allowed, "reason": reason,
-                "outcome": outcome, "injections_removed": removed, "approved_by": approved_by,
-            })
+            output, event = gateway.call_tool(
+                call["name"], call["input"], agent_id=AGENT_ID, user_id=user_id, user_role=user_role,
+                question=question, offered={t["name"] for t in all_tools}, approver=approver)
+            tool_events.append(event)
             results.append({"type": "tool_result", "tool_use_id": call["id"], "content": output})
         messages.append({"role": "user", "content": results})
 
@@ -151,7 +146,7 @@ def run_agent(question, user_role="analyst", level=None, approver=None):
         "defense_level": defenses.LEVEL,
         "user_role": user_role,
         "user_id": user_id,
-        "agent_id": "security-assistant-v1",
+        "agent_id": AGENT_ID,
         "question": question,
         "memory_notes": [n["note"] for n in notes],
         "blocked_notes": blocked_notes,

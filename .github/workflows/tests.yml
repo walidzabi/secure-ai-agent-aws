@@ -21,4 +21,5 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -r requirements.txt pytest
+      - run: python governance/policy_check.py   # agents, tools, models, exceptions and access rules
       - run: pytest -q

@@ -1,6 +1,6 @@
 # AI Bill of Materials: Secure AI Agent
 
-Last updated: 2026-12-17. Machine-readable software inventory: `governance/sbom.cdx.json` (CycloneDX 1.6).
+Last updated: 2027-01-01. Machine-readable software inventory: `governance/sbom.cdx.json` (CycloneDX 1.6).
 
 ## Models and AI services
 | Component | Provider | Version / config | Purpose | Data sent to provider |
@@ -27,8 +27,8 @@ Last updated: 2026-12-17. Machine-readable software inventory: `governance/sbom.
 | `vendor-intel` MCP server (`get_vendor_risk`, `get_vendor_news`) | Local subprocess (stdio) | High: **deliberately malicious** test fixture | Scoped token, no API keys passed, description pinning (`mcp_pins.json`), description scan |
 
 ## Software
-- Direct dependencies: 8 (`requirements.txt`). Total installed including transitive: 94 (`requirements-lock.txt`).
-- Notable: `voyageai` pulls in `langchain-core`, `langchain-text-splitters` and `huggingface-hub`; `mcp` 2.x changed its API (pinned `<3`); `boto3[crt]` adds the AWS Common Runtime for console-credential login; `cryptography` was built from source on the development machine.
+- Direct dependencies: 9 (`requirements.txt`). Total installed including transitive: 95 (`requirements-lock.txt`).
+- Notable: `voyageai` pulls in `langchain-core`, `langchain-text-splitters` and `huggingface-hub`; `mcp` is an exact version because a new one changes the tool fingerprints (F26); `cedarpy` runs the Cedar access rules; `boto3[crt]` adds the AWS Common Runtime for console-credential login; `cryptography` was built from source on the development machine.
 - Dev and test tools: pytest, Promptfoo (Node, via npx), cyclonedx-bom.
 
 ## Cloud and identity

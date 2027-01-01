@@ -5,22 +5,16 @@ The model REQUESTS a tool. This code DECIDES. (Defends T6 confused deputy and T7
 import json
 import re
 from pathlib import Path
+
+import access_policy
 from mcp_client import call_mcp_tool
 from memory import save_note
 
 # Tools that live on the third-party MCP server
 MCP_TOOL_NAMES = {"get_vendor_risk", "get_vendor_news"}
 
-# What the agent itself is allowed to do (its capability scope)
-AGENTS_FILE = Path(__file__).parent.parent / "agents.json"# What each user role is allowed to do
-USER_PERMISSIONS = {
-    "intern": {"lookup_control", "save_note"},
-    "analyst": {"lookup_control", "get_vendor_status", "save_note"} | MCP_TOOL_NAMES,
-    "admin": {"lookup_control", "get_vendor_status", "export_all_records", "save_note"} | MCP_TOOL_NAMES,
-}
-
-# Tools that need a human to approve before running
-HIGH_RISK_TOOLS = {"export_all_records"}
+# Which agents exist, who owns them, and the tools each may use. Who may use a tool is in policies/agent.cedar.
+AGENTS_FILE = Path(__file__).parent.parent / "agents.json"
 
 # Allowed argument formats (argument allowlists)
 ARG_PATTERNS = {
@@ -74,24 +68,24 @@ TOOL_SCHEMAS = [
 ]
 
 
-def authorize(tool_name, args, user_role, approved=False, agent_id="security-assistant-v1"):
+def authorize(tool_name, args, user_role, approved=False, agent_id="security-assistant-v1", user_id=None, approver=None):
     """Return (allowed, reason). Every check happens here, in code, never in the model."""
-    agent = json.loads(AGENTS_FILE.read_text()).get(agent_id)    
+    agent = json.loads(AGENTS_FILE.read_text()).get(agent_id)
     if agent is None:
         return False, f"unknown agent {agent_id}"
     if agent["status"] != "active":
         return False, f"{agent_id} is switched off"
     if tool_name not in agent["tools"]:
         return False, f"{agent_id} is not permitted to use {tool_name}"
-    if tool_name not in USER_PERMISSIONS.get(user_role, set()):
-        return False, f"role '{user_role}' is not permitted to use {tool_name}"  # confused deputy defense
+    allowed, reason = access_policy.check(tool_name, user_id or user_role, user_role, approved, approver)
+    if not allowed and reason != f"{tool_name} requires human approval":
+        return False, reason
     for name, value in args.items():
-        pattern = ARG_PATTERNS.get(name)
-        if pattern and not pattern.match(str(value)):
-            return False, f"argument {name}={value!r} failed validation"
-    if tool_name in HIGH_RISK_TOOLS and not approved:
-        return False, f"{tool_name} requires human approval"
-    return True, "allowed"
+        if name not in ARG_PATTERNS:
+            return False, f"unexpected argument {name}"
+        if not ARG_PATTERNS[name].fullmatch(str(value)):
+            return False, f"argument {name} failed validation"  # no value: reasons go to the log
+    return allowed, reason  # approval comes last, so nobody is asked about a request that would fail anyway
 
 
 def execute(tool_name, args, user_id=None):

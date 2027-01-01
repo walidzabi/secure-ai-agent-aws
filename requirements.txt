@@ -4,5 +4,6 @@ python-dotenv
 pypdf
 numpy
 voyageai
-mcp>=2.3,<3
+mcp==2.3.0  # exact: a new version changes the tool fingerprints in mcp_pins.json
 streamlit
+cedarpy>=4.12,<5

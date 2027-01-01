@@ -4335,6 +4335,13 @@
       "purl": "pkg:pypi/zstandard@0.26.0",
       "type": "library",
       "version": "0.26.0"
+    },
+    {
+      "bom-ref": "cedarpy==4.12.3",
+      "name": "cedarpy",
+      "purl": "pkg:pypi/cedarpy@4.12.3",
+      "type": "library",
+      "version": "4.12.3"
     }
   ],
   "dependencies": [

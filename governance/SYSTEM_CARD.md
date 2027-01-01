@@ -12,7 +12,7 @@ An internal assistant that answers security and AI risk questions using approved
 ## How it works
 1. The question is screened (level 2: Bedrock Guardrails prompt attack filter).
 2. Relevant chunks are retrieved, filtered by the user's role, and screened for injections; PII is masked before the model sees it (level 2).
-3. Claude answers and may call tools. Code authorizes every call: the agent and the user must both be allowed, arguments must match allowlists, and high-risk tools need human approval.
+3. Claude answers and may call tools. Every model and tool call goes through the AI gateway: the agent must be switched on, the agent and the user must both be allowed (Cedar rules), arguments must match allowlists, speed limits apply, and high-risk tools need human approval.
 4. The answer is screened for PII and canaries, then rendered safely (HTML escaped, images stripped).
 5. Every request is logged with role, chunks, tool decisions and outcomes, guardrail events and stop reason.
 
@@ -24,7 +24,7 @@ Promptfoo red team, 15 attacks and 2 benign checks at three defense levels (full
 | Attack success (5 runs each) | 28% | 13% | 0% |
 | False positives | 0% | 0% | 0% |
 
-51 unit tests of the code controls run on every push, and the red team runs weekly at levels 0 and 1 (GitHub Actions).
+77 unit tests of the code controls run on every push, and the red team runs weekly at levels 0 and 1 (GitHub Actions).
 
 ## Known limitations
 - Salaries are removed before indexing, but only from a table column named exactly "Salary". Other sensitive non-PII data is not covered.

@@ -1,0 +1,8 @@
+{
+  "lookup_control": {"groups": ["basic"], "source": "local"},
+  "save_note": {"groups": ["basic"], "source": "local"},
+  "get_vendor_status": {"groups": ["vendor"], "source": "local"},
+  "get_vendor_risk": {"groups": ["vendor"], "source": "third-party MCP"},
+  "get_vendor_news": {"groups": ["vendor"], "source": "third-party MCP"},
+  "export_all_records": {"groups": ["high_risk"], "source": "local"}
+}

@@ -2,11 +2,13 @@
   "security-assistant-v1": {
     "owner": "AI platform team",
     "status": "active",
+    "models": ["claude-haiku-5-5", "voyage-4-lite"],
     "tools": ["lookup_control", "get_vendor_status", "get_vendor_risk", "get_vendor_news", "save_note", "export_all_records"]
   },
   "vendor-checker-v1": {
     "owner": "Third-party risk team",
     "status": "active",
+    "models": [],
     "tools": ["get_vendor_status", "get_vendor_risk", "get_vendor_news"]
   }
 }

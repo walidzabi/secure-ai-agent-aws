@@ -22,7 +22,7 @@ Scores reflect one system in a pilot; an organization-wide assessment would need
 | 5 | Agent and tool security | MANAGE | **4** | 4 | Code-enforced authorization (agent AND user), argument allowlists, approval gate, MCP pinning and scanning; all unit-tested in CI | Approval workflow outside the app (ticketing) |
 | 6 | Identity and access | GOVERN, MANAGE | **2** | 4 | Least-privilege runtime role proven by AccessDenied; short-lived credentials; named sessions | Users identified by role name only; no SSO; memory not tied to verified identity (A3) |
 | 7 | Supply chain | MAP, MANAGE | **3** | 4 | Version pins, lockfile, CycloneDX SBOM, AI-BOM, SHA-pinned CI actions, Dependabot, CodeQL | Automated SBOM generation and vulnerability gating in CI; vendor security reviews |
-| 8 | Testing and assurance | MEASURE | **4** | 4 | Automated red team at three levels, weekly in CI at levels 0 and 1; 51 unit tests on every push; findings tracked to closure | Add level 2 to the scheduled red team; grow to 50 attacks |
+| 8 | Testing and assurance | MEASURE | **4** | 4 | Automated red team at three levels, weekly in CI at levels 0 and 1; 77 unit tests on every push; findings tracked to closure | Add level 2 to the scheduled red team; grow to 50 attacks |
 | 9 | Monitoring and incident response | MANAGE | **2** | 3 | Structured audit log with tool outcomes, guardrail events and stop reasons; CloudTrail attribution | No alerting, no detection rules, no AI incident playbook (step 14) |
 | 10 | People and awareness | GOVERN | **2** | 3 | One-page awareness guide | No training program, completion tracking or role-based training for builders |
 
