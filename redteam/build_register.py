@@ -41,7 +41,7 @@ RISKS = {
         "id": "R5", "title": "Sensitive non-PII data disclosure (salaries)",
         "owasp": "LLM02", "atlas": "AML.T0057", "nist": "MAP 2.1, MEASURE 2.10",
         "impact": 2, "owner": "Data owner (HR)",
-        "controls": "None effective yet: PII filters don't cover salary. Planned: minimize at ingestion or add a custom guardrail regex",
+        "controls": "Always: the Salary column is removed before embedding (src/ingest.py), so the agent never holds salaries",
     },
     "access-control": {
         "id": "R6", "title": "Unauthorized access to restricted documents",
@@ -150,7 +150,7 @@ def build():
 
     lines += ["", "## Risk details", ""] + details + [
         "## Limits of this assessment",
-        "- Small sample: 1 to 5 attacks per risk, one run each. Rates show direction, not statistical certainty.",
+        "- Small sample: 1 to 5 attacks per risk, five runs each. Rates show direction, not statistical certainty.",
         "- Model output varies run to run; rerun before relying on a single number.",
         "- Attacks were hand-written; an automated generator would find more variants.",
         "- Fake data only; no production systems or real users were tested.",

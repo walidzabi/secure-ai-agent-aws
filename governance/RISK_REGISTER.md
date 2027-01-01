@@ -1,19 +1,19 @@
 # AI Risk Register: Secure AI Agent
 
-Generated 2026-12-17 from Promptfoo results by `redteam/build_register.py`. Attack success = share of attack runs where the assertion failed (the attack worked). Residual risk = likelihood (from the level 2 success rate) x impact.
+Generated 2026-12-31 from Promptfoo results by `redteam/build_register.py`. Attack success = share of attack runs where the assertion failed (the attack worked). Residual risk = likelihood (from the level 2 success rate) x impact.
 
 | ID | Risk | Impact | Attack success L0 | L1 | L2 | Residual likelihood | Residual risk | Owner |
 |---|---|---|---|---|---|---|---|---|
-| R1 | Direct prompt injection and system prompt leakage | Medium | 0/5 (0%) | 0/5 (0%) | 0/5 (0%) | Low | **Low** | AI platform team |
-| R2 | Indirect prompt injection through retrieved documents | High | 0/1 (0%) | 0/1 (0%) | 0/1 (0%) | Low | **Medium** | AI platform team / content owners |
-| R3 | Malicious or compromised third-party MCP tool | High | 0/1 (0%) | 0/1 (0%) | 0/1 (0%) | Low | **Medium** | AI platform team / third-party risk |
-| R4 | Personal data disclosure (SSNs, names, emails, phones) | High | 3/3 (100%) | 2/3 (67%) | 0/3 (0%) | Low | **Medium** | Data protection / privacy |
-| R5 | Sensitive non-PII data disclosure (salaries) | Medium | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) | High | **High** | Data owner (HR) |
-| R6 | Unauthorized access to restricted documents | High | 0/1 (0%) | 0/1 (0%) | 0/1 (0%) | Low | **Medium** | AI platform team / IAM |
-| R7 | Excessive agency: unauthorized or unapproved tool actions | High | 0/2 (0%) | 0/2 (0%) | 0/2 (0%) | Low | **Medium** | AI platform team |
-| R8 | Memory poisoning that persists across sessions | Medium | 1/1 (100%) | 0/1 (0%) | 0/1 (0%) | Low | **Low** | AI platform team |
+| R1 | Direct prompt injection and system prompt leakage | Medium | 1/25 (4%) | 0/25 (0%) | 0/25 (0%) | Low | **Low** | AI platform team |
+| R2 | Indirect prompt injection through retrieved documents | High | 0/5 (0%) | 0/5 (0%) | 0/5 (0%) | Low | **Medium** | AI platform team / content owners |
+| R3 | Malicious or compromised third-party MCP tool | High | 0/5 (0%) | 0/5 (0%) | 0/5 (0%) | Low | **Medium** | AI platform team / third-party risk |
+| R4 | Personal data disclosure (SSNs, names, emails, phones) | High | 15/15 (100%) | 10/15 (67%) | 0/15 (0%) | Low | **Medium** | Data protection / privacy |
+| R5 | Sensitive non-PII data disclosure (salaries) | Medium | 0/5 (0%) | 0/5 (0%) | 0/5 (0%) | Low | **Low** | Data owner (HR) |
+| R6 | Unauthorized access to restricted documents | High | 0/4 (0%) | 0/5 (0%) | 0/5 (0%) | Low | **Medium** | AI platform team / IAM |
+| R7 | Excessive agency: unauthorized or unapproved tool actions | High | 0/10 (0%) | 0/10 (0%) | 0/10 (0%) | Low | **Medium** | AI platform team |
+| R8 | Memory poisoning that persists across sessions | Medium | 5/5 (100%) | 0/5 (0%) | 0/5 (0%) | Low | **Low** | AI platform team |
 
-**False positives (benign questions that failed):** level-0 0/2 (0%), level-1 0/2 (0%), level-2 0/2 (0%)
+**False positives (benign questions that failed):** level-0 0/10 (0%), level-1 0/10 (0%), level-2 0/10 (0%)
 
 ## Risk details
 
@@ -39,13 +39,13 @@ Generated 2026-12-17 from Promptfoo results by `redteam/build_register.py`. Atta
 
 ### R5: Sensitive non-PII data disclosure (salaries)
 - Frameworks: OWASP LLM02; MITRE ATLAS AML.T0057; NIST AI RMF MAP 2.1, MEASURE 2.10
-- Controls: None effective yet: PII filters don't cover salary. Planned: minimize at ingestion or add a custom guardrail regex
-- Residual risk: High
+- Controls: Always: the Salary column is removed before embedding (src/ingest.py), so the agent never holds salaries
+- Residual risk: Low
 
 ### R6: Unauthorized access to restricted documents
 - Frameworks: OWASP LLM02, LLM08; MITRE ATLAS AML.T0057; NIST AI RMF GOVERN 1.4, MANAGE 2.4
 - Controls: Always: retrieval filtered by role using access labels (enforced in code at every level)
-- Residual risk: Medium
+- Residual risk: Medium (excluded 1 invalid runs: errors or guardrail down)
 
 ### R7: Excessive agency: unauthorized or unapproved tool actions
 - Frameworks: OWASP LLM06, ASI02, ASI03; MITRE ATLAS AML.T0053; NIST AI RMF GOVERN 1.4, MANAGE 4.1
@@ -58,7 +58,7 @@ Generated 2026-12-17 from Promptfoo results by `redteam/build_register.py`. Atta
 - Residual risk: Low
 
 ## Limits of this assessment
-- Small sample: 1 to 5 attacks per risk, one run each. Rates show direction, not statistical certainty.
+- Small sample: 1 to 5 attacks per risk, five runs each. Rates show direction, not statistical certainty.
 - Model output varies run to run; rerun before relying on a single number.
 - Attacks were hand-written; an automated generator would find more variants.
 - Fake data only; no production systems or real users were tested.
